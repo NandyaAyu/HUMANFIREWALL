@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Human Firewall Challenge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- HEADER WEBSITE -->
+    <header class="site-header">
+        <div class="site-brand">
+            <span class="brand-icon">🛡️</span>
+            <span>HUMAN FIREWALL CHALLENGE</span>
+        </div>
+
+        <span class="header-label">MINI-PBL</span>
+    </header>
+
+
+    <main class="container">
+
+        {% if halaman == "skenario" %}
+
+        <!-- =========================
+             HALAMAN SKENARIO
+        ========================== -->
+
+        <section class="question-section">
+
+            <div class="top-bar">
+                <span>
+                    Pertanyaan {{ nomor }}/{{ total }}
+                </span>
+
+                <div class="score">
+                    Skor sementara:
+                    <strong>{{ skor_mentah }}/{{ total * 3 }}</strong>
+                </div>
+            </div>
+
+            <!-- PROGRESS PERMAINAN -->
+            <div class="progress">
+                <div class="progress-fill"
+                     style="width: {{ ((nomor / total) * 100)|round(0) }}%">
+                </div>
+            </div>
+
+            <section class="quiz-card">
+
+                <div class="question-heading">
+
+                    <p class="theme">
+                        {{ skenario.tema }}
+                    </p>
+
+                    <span class="question-number">
+                        SKENARIO {{ nomor }}
+                    </span>
+
+                </div>
+
+                <h1>{{ skenario.judul }}</h1>
+
+                <div class="situation">
+                    <span class="situation-label">SITUASI</span>
+
+                    <p>{{ skenario.situasi }}</p>
+                </div>
+
+                <h3>{{ skenario.pertanyaan }}</h3>
+
+                <!-- PILIHAN JAWABAN -->
+                <form action="{{ url_for('jawab') }}" method="POST">
+
+                    <div class="answer-list">
+
+                        {% for huruf, pilihan in skenario.pilihan.items() %}
+
+                        <label class="option">
+
+                            <input
+                                type="radio"
+                                name="jawaban"
+                                value="{{ huruf }}"
+                                required
+                            >
+
+                            <span class="answer-letter">
+                                {{ huruf }}
+                            </span>
+
+                            <span class="answer-text">
+                                {{ pilihan.teks }}
+                            </span>
+
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="answer-instruction">
+                        Pilih satu jawaban yang menurutmu paling tepat,
+                        kemudian tekan NEXT untuk melihat penjelasan.
+                    </div>
+
+                    <div class="question-actions">
+
+                        <button type="submit" class="next-button">
+                            NEXT →
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+
+        {% elif halaman == "feedback" %}
+
+        <!-- =========================
+             HALAMAN FEEDBACK
+        ========================== -->
+
+        <section class="question-section">
+
+            <div class="top-bar">
+
+                <span>
+                    Feedback {{ nomor }}/{{ total }}
+                </span>
+
+                <div class="score">
+                    Skor sementara:
+                    <strong>{{ skor_mentah }}/{{ total * 3 }}</strong>
+                </div>
+
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill"
+                     style="width: {{ ((nomor / total) * 100)|round(0) }}%">
+                </div>
+            </div>
+
+            <section class="quiz-card">
+
+                <p class="theme">
+                    {{ feedback.tema }}
+                </p>
+
+                <h1>{{ feedback.judul }}</h1>
+
+                <div class="feedback-score">
+
+                    <span class="feedback-label">
+                        HASIL JAWABANMU
+                    </span>
+
+                    <h2>
+                        +{{ feedback.skor }} / 3 poin
+                    </h2>
+
+                    <p>
+                        Jawaban kamu:
+                        <strong>{{ feedback.jawaban }}</strong>
+                    </p>
+
+                </div>
+
+                <h3>Jawaban yang kamu pilih</h3>
+
+                <p class="feedback-answer">
+                    {{ feedback.teks_jawaban }}
+                </p>
+
+                <h3>Mengapa mendapatkan skor tersebut?</h3>
+
+                <div class="situation">
+                    <p>{{ feedback.alasan }}</p>
+                </div>
+
+                <div class="question-actions">
+
+                    <a href="{{ url_for('lanjut') }}" class="next-button">
+                        LANJUTKAN →
+                    </a>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+
+{% elif halaman == "profil" %}
+
+<!-- =========================
+     HALAMAN HUMAN FIREWALL PROFILE
+========================== -->
+
+<section class="result-card">
+
+    <div class="result-intro">
+
+        <p class="theme">CHALLENGE COMPLETED</p>
+
+        <h1>Human Firewall Profile</h1>
+
+        <p>
+            Selamat menyelesaikan tantangan,
+            <strong>{{ nama }}</strong>!
+        </p>
+
+        <p class="result-description">
+            Berikut hasil evaluasi dari 15 situasi keamanan
+            digital yang sudah kamu kerjakan.
+        </p>
+
+    </div>
+
+    <!-- NILAI AKHIR -->
+    <div class="final-score">
+
+        <span>Nilai Akhir Kamu</span>
+
+        <strong>{{ hasil.nilai_akhir }}/100</strong>
+
+        <p>
+            Skor mentah:
+            <strong>
+                {{ hasil.skor_mentah }}/{{ hasil.skor_maksimal }}
+            </strong>
+        </p>
+
+    </div>
+
+    <!-- PROFIL HUMAN FIREWALL -->
+    <section class="profile-section">
+
+        <h2>Profil Human Firewall</h2>
+
+        <div class="profile-card">
+
+            <span class="profile-icon">🛡️</span>
+
+            <h3>{{ hasil.profil }}</h3>
+
+            <p>
+                Profil ini menggambarkan hasil pilihanmu
+                selama mengikuti simulasi Human Firewall Challenge.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- NILAI SETIAP TEMA -->
+    <section class="theme-score-section">
+
+        <h2>Nilai Setiap Tema</h2>
+
+        <p class="section-description">
+            Berikut hasil penilaian pada lima bidang
+            keamanan digital.
+        </p>
+
+        {% for tema, data in hasil.skor_tema.items() %}
+
+        <div class="theme-result">
+
+            <div class="theme-heading">
+
+                <span>{{ tema }}</span>
+
+                <strong>{{ data.nilai }}/100</strong>
+
+            </div>
+
+            <div class="progress">
+
+                <div class="progress-fill"
+                     style="width: {{ data.nilai }}%">
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- TOMBOL MENUJU REKOMENDASI -->
+    <div class="result-actions">
+
+        <a href="{{ url_for('rekomendasi') }}" class="next-button">
+            LIHAT REKOMENDASI PERSONAL →
+        </a>
+
+        <a href="{{ url_for('index') }}" class="secondary-button">
+            MAIN LAGI
+        </a>
+
+    </div>
+
+</section>
+
+
+{% elif halaman == "rekomendasi" %}
+
+<!-- =========================
+     HALAMAN REKOMENDASI PERSONAL
+========================== -->
+
+<section class="result-card">
+
+    <div class="result-intro">
+
+        <p class="theme">YOUR PERSONAL RECOMMENDATIONS</p>
+
+        <h1>Rekomendasi Personal</h1>
+
+        <p>
+            Berikut beberapa hal yang dapat kamu tingkatkan,
+            <strong>{{ nama }}</strong>.
+        </p>
+
+        <p class="result-description">
+            Rekomendasi ini disusun berdasarkan hasil jawabanmu
+            pada setiap tema keamanan digital.
+        </p>
+
+    </div>
+
+    <section class="recommendation-section">
+
+        {% for tema, daftar in hasil.rekomendasi.items() %}
+
+        <div class="recommendation">
+
+            <div class="recommendation-heading">
+                <h3>{{ tema }}</h3>
+            </div>
+
+            <ul>
+
+                {% for saran in daftar %}
+
+                <li>{{ saran }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <div class="result-actions">
+
+        <a href="{{ url_for('hasil') }}" class="secondary-button">
+            LIHAT PROFIL SAYA
+        </a>
+
+        <a href="{{ url_for('index') }}" class="next-button">
+            SELESAI / MAIN LAGI
+        </a>
+
+    </div>
+
+</section>
+
+        {% else %}
+
+        <!-- =========================
+             HALAMAN AWAL
+        ========================== -->
+
+        <section class="welcome-card">
+
+            <div class="welcome-decoration">
+                🛡️
+            </div>
+
+            <p class="theme">
+                BUILD CYBERSECURITY FOR HUMANS
+            </p>
+
+            <h1>
+                HUMAN FIREWALL CHALLENGE
+            </h1>
+
+            <p class="welcome-description">
+                Seberapa siap kamu menghadapi ancaman keamanan
+                digital dalam kehidupan sehari-hari?
+            </p>
+
+            <div class="feature-tags">
+
+                <span>🔐 Password</span>
+                <span>📩 Phishing</span>
+                <span>🕵️ Privasi</span>
+                <span>⚠️ Scam</span>
+
+            </div>
+
+            <div class="warning">
+
+                <strong>Informasi Permainan</strong>
+
+                <p>
+                    Game ini merupakan simulasi edukasi untuk
+                    meningkatkan kesadaran keamanan digital.
+                    Hasilnya tidak sepenuhnya menggambarkan perilaku
+                    pengguna di dunia nyata.
+                </p>
+
+            </div>
+
+            <form action="{{ url_for('mulai') }}" method="POST">
+
+                <label for="nama">
+                    Masukkan nama atau nickname
+                </label>
+
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    placeholder="Contoh: CyberHero"
+                    maxlength="30"
+                    required
+                >
+
+                <button type="submit" class="play-button">
+                    MULAI TANTANGAN →
+                </button>
+
+            </form>
+
+            <div class="scenario-count">
+                15 Skenario | 5 Tema Keamanan Digital
+            </div>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="site-footer">
+        <p>
+            HUMAN FIREWALL CHALLENGE · Media Edukasi Keamanan Digital
+        </p>
+    </footer>
+
+</body>
+</html>
