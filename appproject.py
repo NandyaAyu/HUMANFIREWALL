@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request, redirect, url_for, session
 
 from scenario1 import SCENARIOS
@@ -15,12 +14,23 @@ app.secret_key = "human-firewall-secret-key"
 
 
 # ==========================================
-# 1. HALAMAN AWAL
+# 0. HALAMAN PEMBUKA (SPLASH) - BARU
 # ==========================================
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    # Halaman pertama: logo FIREWALLY dengan animasi,
+    # lalu otomatis pindah ke halaman beranda.
+    return render_template("index.html", halaman="splash")
+
+
+# ==========================================
+# 1. HALAMAN AWAL (BERANDA)
+# ==========================================
+
+@app.route("/beranda")
+def beranda():
+    return render_template("index.html", halaman="beranda")
 
 
 # ==========================================
@@ -33,7 +43,7 @@ def mulai():
     nama = request.form.get("nama", "").strip()
 
     if not nama:
-        return redirect(url_for("index"))
+        return redirect(url_for("beranda"))
 
     session.clear()
 
@@ -177,6 +187,8 @@ def rekomendasi():
         nama=session.get("nama"),
         hasil=hasil_penilaian
     )
+
+
 # ==========================================
 # 8. MENJALANKAN APLIKASI
 # ==========================================

@@ -29,6 +29,42 @@ def normalisasi_tema(tema):
 
 
 # ==========================================
+# 1B. REAKSI WALLY BERDASARKAN SKOR  (BARU)
+# ==========================================
+# Fungsi ini menentukan warna kotak (kelas CSS), emoji,
+# dan kalimat dari Wally sesuai skor jawaban (0 sampai 3).
+
+def tentukan_reaksi(skor):
+
+    if skor == 3:
+        return {
+            "kelas": "skor-tinggi",      # hijau
+            
+            "pesan": "Wally bangga sama kamu! Keputusanmu tepat banget."
+        }
+
+    elif skor == 2:
+        return {
+            "kelas": "skor-sedang",      # kuning
+        
+            "pesan": "Hampir tepat! Wally masih melihat celah kecil di jawabanmu."
+        }
+
+    elif skor == 1:
+        return {
+            "kelas": "skor-sedang",      # kuning
+            
+            "pesan": "Hmm, Wally mulai khawatir. Masih banyak yang bisa diperbaiki."
+        }
+
+    else:
+        return {
+            "kelas": "skor-rendah",      # merah
+            "pesan": "Waspada! Wally cemas, jawaban ini berisiko tinggi."
+        }
+
+
+# ==========================================
 # 2. MENGAMBIL SKOR DAN ALASAN JAWABAN
 # ==========================================
 
@@ -45,6 +81,12 @@ def get_feedback_skenario(id_skenario, jawaban):
 
             data_jawaban = pilihan[jawaban]
 
+            # Mencari pilihan dengan skor tertinggi (jawaban paling tepat)
+            huruf_terbaik, data_terbaik = max(
+                pilihan.items(),
+                key=lambda item: item[1]["skor"]
+            )
+
             return {
                 "id": id_skenario,
                 "tema": normalisasi_tema(skenario["tema"]),
@@ -52,7 +94,10 @@ def get_feedback_skenario(id_skenario, jawaban):
                 "jawaban": jawaban,
                 "teks_jawaban": data_jawaban["teks"],
                 "skor": data_jawaban["skor"],
-                "alasan": data_jawaban["alasan"]
+                "alasan": data_jawaban["alasan"],
+                "reaksi": tentukan_reaksi(data_jawaban["skor"]),
+                "jawaban_terbaik": huruf_terbaik,
+                "teks_terbaik": data_terbaik["teks"]
             }
 
     raise ValueError("ID skenario tidak ditemukan.")
@@ -133,7 +178,6 @@ def hitung_skor_tema(jawaban_user):
 # ==========================================
 
 def tentukan_profil(nilai):
-    
 
     if nilai >= 85:
         return "Benteng Baja"
@@ -234,6 +278,9 @@ def generate_result(jawaban_user):
         )
 
         detail_jawaban.append(hasil)
+
+    # Mengurutkan rekap berdasarkan nomor skenario (1 sampai 15)
+    detail_jawaban.sort(key=lambda item: item["id"])
 
     # Mengambil rekomendasi setiap tema
     rekomendasi = {}
