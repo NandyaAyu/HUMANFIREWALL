@@ -256,6 +256,9 @@
 
             <h3>{{ hasil.profil }}</h3>
 
+            <img src="{{ url_for('static', filename=hasil.maskot) }}"
+     alt="Maskot Wally: {{ hasil.profil }}" width="300">
+
             <p>
                 Profil ini menggambarkan hasil pilihanmu
                 selama mengikuti simulasi Human Firewall Challenge.

@@ -133,6 +133,7 @@ def hitung_skor_tema(jawaban_user):
 # ==========================================
 
 def tentukan_profil(nilai):
+    
 
     if nilai >= 85:
         return "Benteng Baja"
@@ -148,6 +149,14 @@ def tentukan_profil(nilai):
 
     else:
         return "Si Mudah Percaya"
+
+MASKOT_PROFIL = {
+    "Benteng Baja": "maskot/benteng-baja.svg",
+    "Detektif Setengah Jalan": "maskot/detektif.svg",
+    "Si Cuek Aman": "maskot/si-cuek-aman.svg",
+    "Si Baik Hati yang Gampang Panik": "maskot/si-baik-hati-panik.svg",
+    "Si Mudah Percaya": "maskot/si-mudah-percaya.svg",
+}
 
 
 # ==========================================
@@ -246,6 +255,7 @@ def generate_result(jawaban_user):
         "nilai_akhir": nilai_akhir,
         "skor_tema": hasil_tema,
         "profil": profil,
+        "maskot": MASKOT_PROFIL[profil],
         "detail_jawaban": detail_jawaban,
         "rekomendasi": rekomendasi,
         "jumlah_terjawab": len(jawaban_user),
