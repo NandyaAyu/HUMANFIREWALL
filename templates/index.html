@@ -106,9 +106,13 @@
                 <div class="situation">
                     <span class="situation-label">SITUASI</span>
 
-                    <p>{{ skenario.situasi }}</p>
-                </div>
-
+                   {% for p in skenario.situasi.split('\n\n') %}
+    {% if p.startswith('"') %}
+        <div class="bubble">{{ p }}</div>
+    {% else %}
+        <p class="narasi">{{ p }}</p>
+    {% endif %}
+{% endfor %}
                 <h3>{{ skenario.pertanyaan }}</h3>
 
                 <!-- PILIHAN JAWABAN -->
@@ -270,44 +274,75 @@
 
             </div>
 
-            <!-- NILAI AKHIR -->
-            <div class="final-score">
+                        <!-- KARTU PROFIL + NILAI AKHIR (BARU) -->
+            {% set urutan = ["Si Mudah Percaya", "Si Baik Hati yang Gampang Panik", "Si Cuek Aman", "Detektif Setengah Jalan", "Benteng Baja"] %}
+            {% set singkat = ["Si Mudah Percaya", "Gampang Panik", "Si Cuek Aman", "Detektif Setengah Jalan", "Benteng Baja"] %}
+            {% set batas = [35, 55, 70, 85] %}
+            {% set deskripsi = {
+                "Benteng Baja": "Hampir semua jebakan berhasil kamu patahkan. Kamu tenang, teliti, dan tahu kapan harus melapor.",
+                "Detektif Setengah Jalan": "Kamu sudah jeli membaca tanda bahaya, tapi masih ada beberapa celah kecil yang perlu ditutup.",
+                "Si Cuek Aman": "Kamu santai dan sering selamat, tapi kadang terlalu mengandalkan keberuntungan. Tetap waspada, ya!",
+                "Si Baik Hati yang Gampang Panik": "Niatmu baik, tapi saat didesak kamu mudah panik dan buru-buru menuruti permintaan orang.",
+                "Si Mudah Percaya": "Kamu gampang percaya pada pesan yang terdengar meyakinkan. Mulai biasakan cek ulang sebelum bertindak."
+            } %}
+            {% set posisi = urutan.index(hasil.profil) %}
 
-                <span>Nilai Akhir Kamu</span>
+            <section class="hs-kartu" aria-label="Profil dan nilai akhir">
 
-                <strong>{{ hasil.nilai_akhir }}/100</strong>
+                <div class="hs-baris">
 
-                <p>
-                    Skor mentah:
-                    <strong>
-                        {{ hasil.skor_mentah }}/{{ hasil.skor_maksimal }}
-                    </strong>
-                </p>
+                    <div class="hs-foto">
+                        <img src="{{ url_for('static', filename=hasil.maskot) }}"
+                             alt="Maskot Wally: {{ hasil.profil }}">
+                    </div>
 
-            </div>
+                    <div class="hs-info">
 
-            <!-- PROFIL HUMAN FIREWALL -->
-            <section class="profile-section">
+                        <span class="hs-label">PROFIL HUMAN FIREWALL</span>
 
-                <h2>Profil Human Firewall</h2>
+                        <h2 class="hs-nama">{{ hasil.profil }}</h2>
 
-                <div class="profile-card">
+                        <p class="hs-deskripsi">{{ deskripsi[hasil.profil] }}</p>
 
-                    <span class="profile-icon">🐾</span>
+                        <div class="hs-nilai">
+                            <strong>{{ hasil.nilai_akhir }}</strong>
+                            <span>/ 100</span>
+                            <em>Skor mentah {{ hasil.skor_mentah }}/{{ hasil.skor_maksimal }}
+                                &middot; {{ hasil.jumlah_terjawab }}/{{ hasil.jumlah_skenario }} skenario</em>
+                        </div>
 
-                    <h3>{{ hasil.profil }}</h3>
+                    </div>
 
-                    <img src="{{ url_for('static', filename=hasil.maskot) }}"
-                         alt="Maskot Wally: {{ hasil.profil }}" width="300">
+                </div>
 
-                    <p>
-                        Profil ini menggambarkan hasil pilihanmu
-                        selama mengikuti simulasi Human Firewall Challenge.
+                <div class="hs-tangga">
+
+                    <p class="hs-tangga-judul">POSISIMU DI TANGGA PROFIL</p>
+
+                    <ol class="hs-langkah">
+                        {% for nama in singkat %}
+                        <li class="{% if loop.index0 < posisi %}sudah{% elif loop.index0 == posisi %}kini{% endif %}">
+                            {% if loop.index0 == posisi %}<span class="hs-pin">kamu</span>{% endif %}
+                            <i></i>
+                            <small>{{ nama }}</small>
+                        </li>
+                        {% endfor %}
+                    </ol>
+
+                    <p class="hs-tangga-info">
+                        {% if posisi < 4 %}
+                            Tambah <strong>{{ batas[posisi] - hasil.nilai_akhir }} poin</strong>
+                            lagi untuk naik jadi <strong>{{ urutan[posisi + 1] }}</strong>.
+                        {% else %}
+                            Kamu sudah di level tertinggi. Pertahankan, ya!
+                        {% endif %}
                     </p>
 
                 </div>
 
             </section>
+
+            
 
             <!-- NILAI SETIAP TEMA -->
             <section class="theme-score-section">
