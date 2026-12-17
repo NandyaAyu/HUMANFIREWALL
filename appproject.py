@@ -6,6 +6,7 @@ from penilaianproject import (
     hitung_skor_mentah,
     generate_result
 )
+from logger_project import logger
 
 app = Flask(__name__)
 
@@ -50,6 +51,7 @@ def mulai():
     session["nama"] = nama
     session["jawaban"] = {}
     session["nomor"] = 0
+    logger.info(f"MULAI | nama={nama}")
 
     return redirect(url_for("skenario"))
 
@@ -115,6 +117,10 @@ def jawab():
         id_skenario,
         jawaban
     )
+    logger.info(
+        f"JAWAB | nama={session.get('nama')} | skenario={id_skenario} "
+        f"| pilihan={jawaban} | skor={feedback['skor']}"
+    )
 
     # Menghitung skor mentah terbaru
     skor_mentah = hitung_skor_mentah(jawaban_user)
@@ -158,6 +164,11 @@ def hasil():
 
     hasil_penilaian = generate_result(jawaban_user)
 
+    logger.info(
+            f"HASIL | nama={session.get('nama')} | nilai={hasil_penilaian['nilai_akhir']} "
+            f"| profil={hasil_penilaian['profil']}"
+    )
+
     return render_template(
         "index.html",
         halaman="profil",
@@ -180,6 +191,8 @@ def rekomendasi():
         return redirect(url_for("skenario"))
 
     hasil_penilaian = generate_result(jawaban_user)
+
+    
 
     return render_template(
         "index.html",
