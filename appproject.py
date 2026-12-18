@@ -11,7 +11,7 @@ from logger_project import logger
 app = Flask(__name__)
 
 # Kunci untuk mengelola session Flask
-app.secret_key = "human-firewall-secret-key"
+app.secret_key = "MINIPBLHEBATPBLKERENFIREWALLYMENANGAWARDS"
 
 
 # ==========================================
@@ -43,8 +43,12 @@ def mulai():
 
     nama = request.form.get("nama", "").strip()
 
-    if not nama:
-        return redirect(url_for("beranda"))
+    if not any(huruf.isalpha() for huruf in nama):
+        return render_template(
+            "index.html",
+            halaman="beranda",
+            error="Nama harus mengandung minimal satu huruf."
+        )
 
     session.clear()
 
