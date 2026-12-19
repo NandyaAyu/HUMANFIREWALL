@@ -282,12 +282,15 @@ def generate_result(jawaban_user):
     # Mengurutkan rekap berdasarkan nomor skenario (1 sampai 15)
     detail_jawaban.sort(key=lambda item: item["id"])
 
-    # Mengambil rekomendasi setiap tema
+    
+    # Mengambil rekomendasi berdasarkan skor setiap tema
     rekomendasi = {}
 
     for tema, data in hasil_tema.items():
 
-        rekomendasi[tema] = REKOMENDASI_TEMA.get(
+        skor = data["skor_mentah"]
+
+        daftar_rekomendasi = REKOMENDASI_TEMA.get(
             tema,
             [
                 "Pelajari kembali risiko keamanan pada tema ini.",
@@ -295,6 +298,23 @@ def generate_result(jawaban_user):
                 "Terapkan kebiasaan keamanan digital dalam aktivitas sehari-hari."
             ]
         )
+
+        # Menentukan jumlah rekomendasi berdasarkan skor tema
+        if skor == 9:
+            jumlah_rekomendasi = 0
+
+        elif skor >= 7:
+            jumlah_rekomendasi = 1
+
+        elif skor >= 4:
+            jumlah_rekomendasi = 2
+
+        else:
+            jumlah_rekomendasi = 3
+
+        # Mengambil rekomendasi sesuai jumlah yang ditentukan
+        rekomendasi[tema] = daftar_rekomendasi[:jumlah_rekomendasi]
+
 
     return {
         "skor_mentah": skor_mentah,
