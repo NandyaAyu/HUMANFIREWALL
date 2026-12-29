@@ -57,12 +57,43 @@
                  alt="" class="brand-logo">
             <span>Kuro Wally</span>
         </a>
-    </header>
+    <details class="menu">
+<summary aria-label="Buka menu">☰</summary>
+<nav>
+<a href="{{ url_for('beranda') }}">Halaman Utama</a>
+<a href="{{ url_for('ulasan') }}">Feedback</a>
+</nav>
+</details>
+</header>
 
 
     <main class="container">
 
-        {% if halaman == "skenario" %}
+        {% if halaman == "ulasan" %}
+<section class="welcome-card">
+{% if terkirim %}
+<img class="wally-besar" src="{{ url_for('static', filename='maskot/puas.svg') }}" alt="Wally senang">
+<h1>Terima kasih!</h1>
+<p>Masukanmu sudah kami terima.</p>
+<p><a class="next-button" href="{{ url_for('beranda') }}">Ke Halaman Utama</a></p>
+{% else %}
+<h1>Feedback</h1>
+<p>Wally: “Gimana pengalamanmu di Kuro Wally?”</p>
+<form action="{{ url_for('ulasan') }}" method="POST">
+<div class="rating">
+{% for nilai, gambar, label in [('puas','puas','Puas'), ('tidak puas','tidak-puas','Tidak Puas')] %}
+<label><input type="radio" name="rating" value="{{ nilai }}" required>
+<img src="{{ url_for('static', filename='maskot/' ~ gambar ~ '.svg') }}" alt="">{{ label }}</label>
+{% endfor %}
+</div>
+<label for="saran">Saran dan masukan</label>
+<textarea id="saran" name="saran" rows="5" maxlength="500" placeholder="Apa yang kamu suka? Apa yang perlu diperbaiki? (Jangan tulis kata sandi atau data pribadi.)">{{ saran }}</textarea>
+{% if error %}<p class="error-message">{{ error }}</p>{% endif %}
+<button type="submit" class="play-button">Kirim Feedback</button>
+</form>
+{% endif %}
+</section>
+{% elif halaman == "skenario" %}
 
         <!-- =========================
              HALAMAN SKENARIO
@@ -500,6 +531,7 @@
                 <a href="{{ url_for('beranda') }}" class="next-button">
                     SELESAI / MAIN LAGI
                 </a>
+<a href="{{ url_for('ulasan') }}" class="secondary-button">BERI FEEDBACK →</a>
 
             </div>
 

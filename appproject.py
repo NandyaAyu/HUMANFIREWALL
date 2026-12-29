@@ -15,7 +15,7 @@ app = Flask(__name__)
 
 # Kunci untuk mengelola session Flask
 # Saat online, isi environment variable SECRET_KEY
-app.secret_key = os.environ.get("fwdkhbkwfwb381963271!@#@@$%^&*(()(*&^%$#USJBKQJEBDWLOHID))") or secrets.token_hex(32)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 
 # ==========================================
@@ -261,6 +261,44 @@ def rekomendasi():
         halaman="rekomendasi",
         nama=session.get("nama"),
         hasil=hasil_penilaian
+    )
+
+
+# ==========================================
+# 7B. HALAMAN FEEDBACK PENGGUNA
+# ==========================================
+
+def bersihkan(teks, batas):
+    """Jadikan satu baris, buang pemisah log, lalu batasi panjang."""
+    return " ".join(teks.replace("|", " ").split())[:batas]
+
+
+@app.route("/ulasan", methods=["GET", "POST"])
+def ulasan():
+
+    error = None
+    saran = ""
+
+    if request.method == "POST":
+        rating = request.form.get("rating")
+        saran = request.form.get("saran", "")[:500]
+
+        if rating in ["puas", "tidak puas"]:
+            logger.info(
+                f"FEEDBACK | nama={session.get('nama', 'Tamu')} "
+                f"| level={session.get('level', '-')} | rating={rating} "
+                f"| saran={bersihkan(saran, 500)}"
+            )
+            return redirect(url_for("ulasan", terkirim=1))
+
+        error = "Pilih dulu Wally puas atau tidak puas."
+
+    return render_template(
+        "index.html",
+        halaman="ulasan",
+        terkirim=request.args.get("terkirim"),
+        error=error,
+        saran=saran
     )
 
 
