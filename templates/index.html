@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FIREWALLY</title>
+    <title>Kuro Wally</title>
 
-    <link rel="icon" href="{{ url_for('static', filename='logo-firewally.png') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='logo-kurowally.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -19,18 +20,18 @@
          HALAMAN PEMBUKA (SPLASH)
     ========================== -->
 
-    <a href="{{ url_for('beranda') }}" class="splash" aria-label="Masuk ke FIREWALLY">
+    <a href="{{ url_for('beranda') }}" class="splash" aria-label="Masuk ke Kuro Wally">
 
         <div class="splash-logo-wrap">
             <span class="splash-ring"></span>
             <span class="splash-ring ring-2"></span>
 
-            <img src="{{ url_for('static', filename='logo-firewally.png') }}"
-                 alt="Logo FIREWALLY"
+            <img src="{{ url_for('static', filename='logo-kurowally.png') }}"
+                 alt="Logo Kuro Wally"
                  class="splash-logo">
         </div>
 
-        <h1 class="splash-title">FIREWALLY</h1>
+        <h1 class="splash-title">Kuro Wally</h1>
         <p class="splash-tagline">Build Cybersecurity for Humans</p>
 
         <div class="splash-loader">
@@ -52,9 +53,9 @@
     <!-- HEADER WEBSITE -->
     <header class="site-header">
         <a href="{{ url_for('beranda') }}" class="site-brand">
-            <img src="{{ url_for('static', filename='logo-firewally.png') }}"
+            <img src="{{ url_for('static', filename='logo-kurowally.png') }}"
                  alt="" class="brand-logo">
-            <span>FIREWALLY</span>
+            <span>Kuro Wally</span>
         </a>
     </header>
 
@@ -117,6 +118,7 @@
 
                 <!-- PILIHAN JAWABAN -->
                 <form action="{{ url_for('jawab') }}" method="POST">
+<input type="hidden" name="id_skenario" value="{{ skenario.id }}">
 
                     <div class="answer-list">
 
@@ -258,7 +260,7 @@
 
             <div class="result-intro">
 
-                <p class="theme">CHALLENGE COMPLETED</p>
+                <p class="theme">CHALLENGE COMPLETED · LEVEL {{ level|upper }}</p>
 
                 <h1>Human Firewall Profile</h1>
 
@@ -268,26 +270,15 @@
                 </p>
 
                 <p class="result-description">
-                    Berikut hasil evaluasi dari 15 situasi keamanan
+                    Berikut hasil evaluasi dari {{ hasil.jumlah_skenario }} situasi keamanan
                     digital yang sudah kamu kerjakan.
                 </p>
 
             </div>
 
                         <!-- KARTU PROFIL + NILAI AKHIR (BARU) -->
-            {% set urutan = ["Si Mudah Percaya", "Si Baik Hati yang Gampang Panik", "Si Cuek Aman", "Detektif Setengah Jalan", "Benteng Baja"] %}
-            {% set singkat = ["Si Mudah Percaya", "Gampang Panik", "Si Cuek Aman", "Detektif Setengah Jalan", "Benteng Baja"] %}
-            {% set batas = [35, 55, 70, 85] %}
-            {% set deskripsi = {
-                "Benteng Baja": "Hampir semua jebakan berhasil kamu patahkan. Kamu tenang, teliti, dan tahu kapan harus melapor.",
-                "Detektif Setengah Jalan": "Kamu sudah jeli membaca tanda bahaya, tapi masih ada beberapa celah kecil yang perlu ditutup.",
-                "Si Cuek Aman": "Kamu santai dan sering selamat, tapi kadang terlalu mengandalkan keberuntungan. Tetap waspada, ya!",
-                "Si Baik Hati yang Gampang Panik": "Niatmu baik, tapi saat didesak kamu mudah panik dan buru-buru menuruti permintaan orang.",
-                "Si Mudah Percaya": "Kamu gampang percaya pada pesan yang terdengar meyakinkan. Mulai biasakan cek ulang sebelum bertindak."
-            } %}
-            {% set posisi = urutan.index(hasil.profil) %}
-
-            <section class="hs-kartu" aria-label="Profil dan nilai akhir">
+            {% set posisi = hasil.posisi %}
+<section class="hs-kartu" aria-label="Profil dan nilai akhir">
 
                 <div class="hs-baris">
 
@@ -302,7 +293,7 @@
 
                         <h2 class="hs-nama">{{ hasil.profil }}</h2>
 
-                        <p class="hs-deskripsi">{{ deskripsi[hasil.profil] }}</p>
+                        <p class="hs-deskripsi">{{ hasil.deskripsi }}</p>
 
                         <div class="hs-nilai">
                             <strong>{{ hasil.nilai_akhir }}</strong>
@@ -320,19 +311,19 @@
                     <p class="hs-tangga-judul">POSISIMU DI TANGGA PROFIL</p>
 
                     <ol class="hs-langkah">
-                        {% for nama in singkat %}
+                        {% for julukan in hasil.tangga %}
                         <li class="{% if loop.index0 < posisi %}sudah{% elif loop.index0 == posisi %}kini{% endif %}">
                             {% if loop.index0 == posisi %}<span class="hs-pin">kamu</span>{% endif %}
                             <i></i>
-                            <small>{{ nama }}</small>
+                            <small>{{ julukan }}</small>
                         </li>
                         {% endfor %}
                     </ol>
 
                     <p class="hs-tangga-info">
                         {% if posisi < 4 %}
-                            Tambah <strong>{{ batas[posisi] - hasil.nilai_akhir }} poin</strong>
-                            lagi untuk naik jadi <strong>{{ urutan[posisi + 1] }}</strong>.
+                            Tambah <strong>{{ hasil.batas[posisi] - hasil.nilai_akhir }} poin</strong>
+                            lagi untuk naik jadi <strong>{{ hasil.tangga[posisi + 1] }}</strong>.
                         {% else %}
                             Kamu sudah di level tertinggi. Pertahankan, ya!
                         {% endif %}
@@ -475,7 +466,8 @@
 
             <section class="recommendation-section">
 
-                {% for tema, daftar in hasil.rekomendasi.items() %}
+                {% if not hasil.rekomendasi %}<p>Sempurna! Semua tema mendapat skor maksimal.</p>{% endif %}
+{% for tema, daftar in hasil.rekomendasi.items() %}
 
                 <div class="recommendation">
 
@@ -514,54 +506,37 @@
         </section>
 
 
-        {% else %}
+        {% elif halaman == "level" %}
+<section class="welcome-card">
+<p class="theme">HALO, {{ nama }}</p>
+<h1>Pilih Level</h1>
+<p class="welcome-description">Wally: “Mau mulai dari tantangan yang mana?”</p>
+<form action="{{ url_for('pilih_level') }}" method="POST">
+{% for kode, info in daftar_level.items() %}
+<button type="submit" name="level" value="{{ kode }}" class="play-button">
+{{ ['🟢','🟡','🔴'][loop.index0] }} Level {{ info.nama }}<br>
+<small>{{ info.deskripsi }}</small>
+</button>
+{% endfor %}
+</form>
+</section>
+{% else %}
 
         <!-- =========================
              HALAMAN BERANDA
         ========================== -->
 
-        <section class="welcome-card">
-
-            <img src="{{ url_for('static', filename='logo-firewally.png') }}"
-                 alt="Logo FIREWALLY" class="welcome-logo">
-
-            <p class="theme">
-                BUILD CYBERSECURITY FOR HUMANS
-            </p>
-
-            <h1>
-                FIREWALLY
-            </h1>
-
-            <p class="welcome-description">
-                Seberapa siap kamu menghadapi ancaman keamanan
-                digital dalam kehidupan sehari-hari?
-            </p>
-
-            <div class="feature-tags">
-
-                <span>🔐 Password</span>
-                <span>📩 Phishing</span>
-                <span>🕵️ Privasi</span>
-                <span>⚠️ Scam</span>
-                <span>🚨 Pelaporan Insiden</span>
-
-            </div>
-
-            <div class="warning">
-
-                <strong>Informasi Permainan</strong>
-
-                <p>
-                    Game ini merupakan simulasi edukasi untuk
-                    meningkatkan kesadaran keamanan digital.
-                    Hasilnya tidak sepenuhnya menggambarkan perilaku
-                    pengguna di dunia nyata.
-                </p>
-
-            </div>
-
-            <form action="{{ url_for('mulai') }}" method="POST">
+        <section class="hero">
+<div class="hero-kiri">
+<p class="balon">Halo, aku Wally! Yuk uji seberapa kuat benteng digitalmu.</p>
+<div class="bulat"><img src="{{ url_for('static', filename='maskot/halo.svg') }}" alt="Wally tersenyum"></div>
+</div>
+<div class="hero-kanan">
+<h1>Human Firewall Challenge</h1>
+<p>Uji seberapa siap kamu menghadapi ancaman digital sehari-hari.</p>
+<div class="feature-tags"><span>10 skenario per level</span><span>Scam</span><span>Phishing</span><span>Pelaporan Insiden</span><span>Privasi</span><span>Password</span></div>
+<img class="intip" src="{{ url_for('static', filename='maskot/halo.svg') }}" alt="">
+<form action="{{ url_for('mulai') }}" method="POST">
 
                 <label for="nama">
                     Masukkan nama atau nickname
@@ -584,12 +559,9 @@
                 </button>
 
             </form>
-
-            <div class="scenario-count">
-                15 Skenario | 5 Tema Keamanan Digital
-            </div>
-
-        </section>
+<p class="catatan">Simulasi edukasi. Hasilnya tidak sepenuhnya menggambarkan perilaku di dunia nyata.</p>
+</div>
+</section>
 
         {% endif %}
 
@@ -597,7 +569,7 @@
 
     <footer class="site-footer">
         <p>
-            FIREWALLY · Media Edukasi Keamanan Digital
+            Kuro Wally · Media Edukasi Keamanan Digital
         </p>
     </footer>
 

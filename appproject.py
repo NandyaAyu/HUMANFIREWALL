@@ -1,17 +1,21 @@
+import os
+import secrets
+
 from flask import Flask, render_template, request, redirect, url_for, session
 
-from scenario1 import SCENARIOS
 from penilaianproject import (
     get_feedback_skenario,
     hitung_skor_mentah,
-    generate_result
+    generate_result,
+    LEVEL
 )
 from logger_project import logger
 
 app = Flask(__name__)
 
 # Kunci untuk mengelola session Flask
-app.secret_key = "MINIPBLHEBATPBLKERENFIREWALLYMENANGAWARDS"
+# Saat online, isi environment variable SECRET_KEY
+app.secret_key = os.environ.get("fwdkhbkwfwb381963271!@#@@$%^&*(()(*&^%$#USJBKQJEBDWLOHID))") or secrets.token_hex(32)
 
 
 # ==========================================
@@ -41,7 +45,7 @@ def beranda():
 @app.route("/mulai", methods=["POST"])
 def mulai():
 
-    nama = request.form.get("nama", "").strip()
+    nama = " ".join(request.form.get("nama", "").replace("|", " ").split())[:30]
 
     if not any(huruf.isalpha() for huruf in nama):
         return render_template(
@@ -57,7 +61,44 @@ def mulai():
     session["nomor"] = 0
     logger.info(f"MULAI | nama={nama}")
 
-    return redirect(url_for("skenario"))
+    return redirect(url_for("pilih_level"))
+
+
+# ==========================================
+# 2B. MEMILIH LEVEL
+# ==========================================
+
+@app.route("/level", methods=["GET", "POST"])
+def pilih_level():
+
+    if "nama" not in session:
+        return redirect(url_for("beranda"))
+
+    level = request.form.get("level")
+
+    if request.method == "POST" and level in LEVEL:
+        session["level"] = level
+        session["jawaban"] = {}
+        session["nomor"] = 0
+        logger.info(f"LEVEL | nama={session['nama']} | level={level}")
+        return redirect(url_for("skenario"))
+
+    return render_template(
+        "index.html",
+        halaman="level",
+        nama=session["nama"],
+        daftar_level=LEVEL
+    )
+
+
+def daftar_aktif():
+    """Skenario sesuai level di session (None jika belum memilih)."""
+    level = session.get("level")
+    return LEVEL[level]["skenario"] if level in LEVEL else None
+
+
+def sudah_selesai(daftar):
+    return set(session.get("jawaban", {})) == {str(s["id"]) for s in daftar}
 
 
 # ==========================================
@@ -67,15 +108,19 @@ def mulai():
 @app.route("/skenario")
 def skenario():
 
+    daftar = daftar_aktif()
+    if daftar is None:
+        return redirect(url_for("pilih_level"))
+
     jawaban_user = session.get("jawaban", {})
 
     nomor = session.get("nomor", 0)
 
     # Memeriksa apakah semua skenario sudah selesai
-    if nomor >= len(SCENARIOS):
+    if nomor >= len(daftar):
         return redirect(url_for("hasil"))
 
-    data_skenario = SCENARIOS[nomor]
+    data_skenario = daftar[nomor]
 
     skor_mentah = hitung_skor_mentah(jawaban_user)
 
@@ -85,7 +130,7 @@ def skenario():
         nama=session.get("nama"),
         skenario=data_skenario,
         nomor=nomor + 1,
-        total=len(SCENARIOS),
+        total=len(daftar),
         skor_mentah=skor_mentah
     )
 
@@ -97,17 +142,25 @@ def skenario():
 @app.route("/jawab", methods=["POST"])
 def jawab():
 
+    daftar = daftar_aktif()
+    if daftar is None:
+        return redirect(url_for("pilih_level"))
+
     jawaban = request.form.get("jawaban")
 
     nomor = session.get("nomor", 0)
 
-    if nomor >= len(SCENARIOS):
+    if nomor >= len(daftar):
         return redirect(url_for("hasil"))
 
     if jawaban not in ["A", "B", "C", "D"]:
         return redirect(url_for("skenario"))
 
-    id_skenario = SCENARIOS[nomor]["id"]
+    id_skenario = daftar[nomor]["id"]
+
+    # Tolak jawaban untuk soal lain (refresh, tombol back, level lain)
+    if request.form.get("id_skenario") != str(id_skenario):
+        return redirect(url_for("skenario"))
 
     jawaban_user = session.get("jawaban", {})
 
@@ -139,7 +192,7 @@ def jawab():
         feedback=feedback,
         skor_mentah=skor_mentah,
         nomor=nomor + 1,
-        total=len(SCENARIOS)
+        total=len(daftar)
     )
 
 
@@ -160,22 +213,25 @@ def lanjut():
 @app.route("/hasil")
 def hasil():
 
-    jawaban_user = session.get("jawaban", {})
-
-    # Hasil hanya boleh ditampilkan jika semua skenario dijawab
-    if len(jawaban_user) != len(SCENARIOS):
+    daftar = daftar_aktif()
+    if daftar is None:
+        return redirect(url_for("pilih_level"))
+    if not sudah_selesai(daftar):
         return redirect(url_for("skenario"))
 
-    hasil_penilaian = generate_result(jawaban_user)
+    jawaban_user = session.get("jawaban", {})
+
+    hasil_penilaian = generate_result(jawaban_user, session["level"])
 
     logger.info(
-            f"HASIL | nama={session.get('nama')} | nilai={hasil_penilaian['nilai_akhir']} "
+            f"HASIL | nama={session.get('nama')} | level={session['level']} | nilai={hasil_penilaian['nilai_akhir']} "
             f"| profil={hasil_penilaian['profil']}"
     )
 
     return render_template(
         "index.html",
         halaman="profil",
+        level=LEVEL[session["level"]]["nama"],
         nama=session.get("nama"),
         hasil=hasil_penilaian
     )
@@ -188,13 +244,15 @@ def hasil():
 @app.route("/rekomendasi")
 def rekomendasi():
 
-    jawaban_user = session.get("jawaban", {})
-
-    # Memastikan semua skenario sudah dijawab
-    if len(jawaban_user) != len(SCENARIOS):
+    daftar = daftar_aktif()
+    if daftar is None:
+        return redirect(url_for("pilih_level"))
+    if not sudah_selesai(daftar):
         return redirect(url_for("skenario"))
 
-    hasil_penilaian = generate_result(jawaban_user)
+    jawaban_user = session.get("jawaban", {})
+
+    hasil_penilaian = generate_result(jawaban_user, session["level"])
 
     
 

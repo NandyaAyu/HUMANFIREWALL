@@ -1,5 +1,17 @@
+from skenario_mudah import SKENARIO_MUDAH
+from skenario_sedang import SKENARIO_SEDANG
+from skenario_sulit import SKENARIO_SULIT
 
-from scenario1 import SCENARIOS
+LEVEL = {
+    "mudah": {"nama": "Mudah", "skenario": SKENARIO_MUDAH,
+              "deskripsi": "Untuk pemula. Kenali satu risiko yang kelihatan jelas."},
+    "sedang": {"nama": "Sedang", "skenario": SKENARIO_SEDANG,
+               "deskripsi": "Sambungkan beberapa petunjuk sebelum bertindak."},
+    "sulit": {"nama": "Sulit", "skenario": SKENARIO_SULIT,
+              "deskripsi": "Info belum lengkap. Tentukan prioritasmu."},
+}
+
+SEMUA_SKENARIO = SKENARIO_MUDAH + SKENARIO_SEDANG + SKENARIO_SULIT
 
 
 # ==========================================
@@ -38,7 +50,7 @@ def tentukan_reaksi(skor):
 
     if skor == 3:
         return {
-            "kelas": "skor-tinggi",      # hijau
+            "kelas": "skor-tinggi", "emoji": "😸",      # hijau
             
             "pesan": "Wally bangga sama kamu! Keputusanmu tepat banget."
         }
@@ -47,19 +59,19 @@ def tentukan_reaksi(skor):
         return {
             "kelas": "skor-sedang",      # kuning
         
-            "pesan": "Hampir tepat! Wally masih melihat celah kecil di jawabanmu."
+            "emoji": "😺", "pesan": "Hampir tepat! Wally masih melihat celah kecil di jawabanmu."
         }
 
     elif skor == 1:
         return {
             "kelas": "skor-sedang",      # kuning
             
-            "pesan": "Hmm, Wally mulai khawatir. Masih banyak yang bisa diperbaiki."
+            "emoji": "😿", "pesan": "Hmm, Wally mulai khawatir. Masih banyak yang bisa diperbaiki."
         }
 
     else:
         return {
-            "kelas": "skor-rendah",      # merah
+            "kelas": "skor-rendah", "emoji": "🙀",      # merah
             "pesan": "Waspada! Wally cemas, jawaban ini berisiko tinggi."
         }
 
@@ -70,7 +82,7 @@ def tentukan_reaksi(skor):
 
 def get_feedback_skenario(id_skenario, jawaban):
 
-    for skenario in SCENARIOS:
+    for skenario in SEMUA_SKENARIO:
 
         if skenario["id"] == id_skenario:
 
@@ -127,12 +139,12 @@ def hitung_skor_mentah(jawaban_user):
 # 4. MENGHITUNG SKOR SETIAP TEMA
 # ==========================================
 
-def hitung_skor_tema(jawaban_user):
+def hitung_skor_tema(jawaban_user, daftar):
 
     hasil_tema = {}
 
     # Menyiapkan data untuk setiap tema
-    for skenario in SCENARIOS:
+    for skenario in daftar:
 
         tema = normalisasi_tema(skenario["tema"])
 
@@ -177,30 +189,33 @@ def hitung_skor_tema(jawaban_user):
 # 5. MENENTUKAN PROFIL PENGGUNA
 # ==========================================
 
-def tentukan_profil(nilai):
-
-    if nilai >= 85:
-        return "Benteng Baja"
-
-    elif nilai >= 70:
-        return "Detektif Setengah Jalan"
-
-    elif nilai >= 55:
-        return "Si Cuek Aman"
-
-    elif nilai >= 35:
-        return "Si Baik Hati yang Gampang Panik"
-
-    else:
-        return "Si Mudah Percaya"
-
-MASKOT_PROFIL = {
-    "Benteng Baja": "maskot/benteng-baja.svg",
-    "Detektif Setengah Jalan": "maskot/detektif.svg",
-    "Si Cuek Aman": "maskot/si-cuek-aman.svg",
-    "Si Baik Hati yang Gampang Panik": "maskot/si-baik-hati-panik.svg",
-    "Si Mudah Percaya": "maskot/si-mudah-percaya.svg",
+# (nama, deskripsi, gambar), urut dari nilai terendah ke tertinggi
+PROFIL = {
+    "mudah": [
+        ("Si Mudah Percaya", "Klik dulu, mikir belakangan. Yuk biasakan cek ulang.", "si-mudah-percaya"),
+        ("Si Baik Hati yang Gampang Panik", "Peduli dan sigap bantu, tapi panik saat didesak.", "si-baik-hati-panik"),
+        ("Si Cuek Aman", "Santai dan tampaknya aman, tapi kadang lengah.", "si-cuek-aman"),
+        ("Detektif Setengah Jalan", "Sudah curiga, tapi masih ada yang lolos.", "detektif"),
+        ("Benteng Baja", "Serangan apa pun mental. Nol klik sembarangan.", "benteng-baja")],
+    "sedang": [
+        ("Si Pemakan Umpan", "Cerita yang rapi masih gampang memancingmu.", "umpan"),
+        ("Si Masih Ragu-Ragu", "Sudah merasa ada yang aneh, tapi belum tahu harus apa.", "ragu"),
+        ("Si Santai Ngopi", "Dasarnya paham, tapi petunjuk kecil sering terlewat.", "kopi"),
+        ("Pemburu Petunjuk", "Jeli menyambungkan petunjuk. Tinggal sedikit lagi!", "penyelidik"),
+        ("Radar Anti Tipu", "Semua sinyal bahaya tertangkap radarmu.", "radar")],
+    "sulit": [
+        ("Si Terjebak Dilema", "Tekanan membuatmu memilih jalan yang berisiko.", "kotak"),
+        ("Agen Magang", "Berani bertindak, tapi prioritasnya masih perlu dilatih.", "agen"),
+        ("Penjaga Siaga", "Cukup sigap, walau kadang ada dampak yang terlewat.", "penjaga"),
+        ("Ninja Siber", "Cepat, tenang, dan hampir selalu tepat.", "ninja"),
+        ("Mahaguru Keamanan", "Kamu menimbang semuanya dengan sempurna.", "mahaguru")],
 }
+
+BATAS_NILAI = [35, 55, 70, 85]
+
+
+def posisi_profil(nilai):
+    return sum(nilai >= batas for batas in BATAS_NILAI)
 
 
 # ==========================================
@@ -245,11 +260,17 @@ REKOMENDASI_TEMA = {
 # 7. MEMBUAT HASIL PENILAIAN AKHIR
 # ==========================================
 
-def generate_result(jawaban_user):
+def generate_result(jawaban_user, level):
+
+    daftar = LEVEL[level]["skenario"]
+    id_level = {str(item["id"]) for item in daftar}
+
+    # Hanya jawaban dari level yang dimainkan yang dihitung
+    jawaban_user = {k: v for k, v in jawaban_user.items() if k in id_level}
 
     skor_mentah = hitung_skor_mentah(jawaban_user)
 
-    skor_maksimal = len(SCENARIOS) * 3
+    skor_maksimal = len(daftar) * 3
 
     # Menghitung nilai akhir menjadi bilangan bulat
     if skor_maksimal > 0:
@@ -262,10 +283,11 @@ def generate_result(jawaban_user):
         nilai_akhir = 0
 
     # Menghitung nilai masing-masing tema
-    hasil_tema = hitung_skor_tema(jawaban_user)
+    hasil_tema = hitung_skor_tema(jawaban_user, daftar)
 
     # Menentukan profil pengguna
-    profil = tentukan_profil(nilai_akhir)
+    posisi = posisi_profil(nilai_akhir)
+    profil, deskripsi, gambar = PROFIL[level][posisi]
 
     # Mengumpulkan alasan setiap jawaban
     detail_jawaban = []
@@ -300,20 +322,21 @@ def generate_result(jawaban_user):
         )
 
         # Menentukan jumlah rekomendasi berdasarkan skor tema
-        if skor == 9:
+        if skor == 6:
             jumlah_rekomendasi = 0
 
-        elif skor >= 7:
+        elif skor >= 4:
             jumlah_rekomendasi = 1
 
-        elif skor >= 4:
+        elif skor >= 2:
             jumlah_rekomendasi = 2
 
         else:
             jumlah_rekomendasi = 3
 
         # Mengambil rekomendasi sesuai jumlah yang ditentukan
-        rekomendasi[tema] = daftar_rekomendasi[:jumlah_rekomendasi]
+        if jumlah_rekomendasi:
+            rekomendasi[tema] = daftar_rekomendasi[:jumlah_rekomendasi]
 
 
     return {
@@ -322,9 +345,13 @@ def generate_result(jawaban_user):
         "nilai_akhir": nilai_akhir,
         "skor_tema": hasil_tema,
         "profil": profil,
-        "maskot": MASKOT_PROFIL[profil],
+        "maskot": f"maskot/{gambar}.svg",
+        "deskripsi": deskripsi,
+        "posisi": posisi,
+        "tangga": [item[0] for item in PROFIL[level]],
+        "batas": BATAS_NILAI,
         "detail_jawaban": detail_jawaban,
         "rekomendasi": rekomendasi,
         "jumlah_terjawab": len(jawaban_user),
-        "jumlah_skenario": len(SCENARIOS)
+        "jumlah_skenario": len(daftar)
     }
